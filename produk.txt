@@ -1,0 +1,3 @@
+Pot Bunga|Plastik Daur Ulang|15000.0|10
+Tas Daur Ulang|Kemasan Sachet|25000.0|8
+Tempat Pensil|Kardus|10000.0|15
