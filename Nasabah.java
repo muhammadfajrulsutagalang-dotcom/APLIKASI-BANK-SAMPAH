@@ -17,32 +17,38 @@ public class Nasabah {
         int pilihan;
 
         do {
-            System.out.println("\n========== DATA NASABAH ==========");
-            System.out.println("1. Tambah Nasabah");
-            System.out.println("2. Lihat Data Nasabah");
-            System.out.println("3. Cari Nasabah");
-            System.out.println("0. Kembali");
+            Tampilan.bersihkanLayar();
+            Tampilan.menu("DATA NASABAH", new String[] {
+                "[1] Tambah Nasabah",
+                "[2] Lihat Data Nasabah",
+                "[3] Cari Nasabah",
+                "[0] Kembali"
+            });
 
             pilihan = Utilitas.bacaInt("Pilih menu: ");
 
             switch (pilihan) {
                 case 1:
                     tambahNasabah();
+                    Tampilan.jeda();
                     break;
 
                 case 2:
                     tampilNasabah();
+                    Tampilan.jeda();
                     break;
 
                 case 3:
                     Pencarian.cariDataNasabah();
+                    Tampilan.jeda();
                     break;
 
                 case 0:
                     break;
 
                 default:
-                    System.out.println("Pilihan tidak tersedia!");
+                    Tampilan.gagal("Pilihan tidak tersedia!");
+                    Tampilan.jeda();
             }
 
         } while (pilihan != 0);
@@ -52,21 +58,21 @@ public class Nasabah {
     static void tambahNasabah() {
 
         if (Data.jumlahNasabah >= Data.idNasabah.length) {
-            System.out.println("Kapasitas nasabah sudah penuh!");
+            Tampilan.gagal("Kapasitas nasabah sudah penuh!");
             return;
         }
 
-        System.out.println("\n========== TAMBAH NASABAH ==========");
+        Tampilan.judul("TAMBAH NASABAH");
 
         String id = Utilitas.bacaTeks("Masukkan ID Nasabah (contoh NS006): ").toUpperCase();
 
         if (!Utilitas.formatIdValid(id)) {
-            System.out.println("Format ID salah! Gunakan NS diikuti 3 angka.");
+            Tampilan.gagal("Format ID salah! Gunakan NS diikuti 3 angka.");
             return;
         }
 
         if (cariNasabah(id) != -1) {
-            System.out.println("ID sudah digunakan!");
+            Tampilan.gagal("ID sudah digunakan!");
             return;
         }
 
@@ -74,7 +80,7 @@ public class Nasabah {
         String telepon = Utilitas.bacaTeks("Masukkan Nomor Telepon: ");
 
         while (!Utilitas.teleponValid(telepon)) {
-            System.out.println("Nomor telepon harus 10 - 13 digit angka!");
+            Tampilan.gagal("Nomor telepon harus 10 - 13 digit angka!");
             telepon = Utilitas.bacaTeks("Masukkan Nomor Telepon: ");
         }
 
@@ -89,22 +95,30 @@ public class Nasabah {
         Data.jumlahNasabah++;
         FileData.simpanData();
 
-        System.out.println("Nasabah berhasil ditambahkan!");
+        Tampilan.sukses("Nasabah berhasil ditambahkan!");
     }
 
     // MENAMPILKAN DATA NASABAH
     static void tampilNasabah() {
 
-        System.out.println("\n========== DAFTAR NASABAH ==========");
+        Tampilan.judul("DAFTAR NASABAH");
 
         if (Data.jumlahNasabah == 0) {
-            System.out.println("Belum ada data nasabah.");
+            Tampilan.info("Belum ada data nasabah.");
             return;
         }
 
+        int[] lebar = {5, 14, 13, 12, 16, 11};
+        Tampilan.kepalaTabel(new String[] {"ID", "Nama", "Telepon", "Alamat", "Saldo", "Kategori"}, lebar);
+
         for (int i = 0; i < Data.jumlahNasabah; i++) {
-            tampilDetailNasabah(i);
+            Tampilan.barisTabel(new String[] {Data.idNasabah[i], Data.namaNasabah[i],
+                Data.teleponNasabah[i], Data.alamatNasabah[i],
+                Utilitas.formatRupiah(Data.saldoNasabah[i]),
+                Kategori.tentukanKategori(Statistik.totalBeratNasabah(i))}, lebar);
         }
+
+        Tampilan.tutupTabel(lebar);
     }
 
     // MENAMPILKAN SATU DATA NASABAH
@@ -112,13 +126,10 @@ public class Nasabah {
 
         double totalBerat = Statistik.totalBeratNasabah(index);
 
-        System.out.println("----------------------------------");
-        System.out.println("ID       : " + Data.idNasabah[index]);
-        System.out.println("Nama     : " + Data.namaNasabah[index]);
-        System.out.println("Telepon  : " + Data.teleponNasabah[index]);
-        System.out.println("Alamat   : " + Data.alamatNasabah[index]);
-        System.out.println("Saldo    : " + Utilitas.formatRupiah(Data.saldoNasabah[index]));
-        System.out.println("Setoran  : " + Utilitas.formatBerat(totalBerat));
-        System.out.println("Kategori : " + Kategori.tentukanKategori(totalBerat));
+        Tampilan.kartu(new String[] {"ID", "Nama", "Telepon", "Alamat", "Saldo", "Setoran", "Kategori"},
+                new String[] {Data.idNasabah[index], Data.namaNasabah[index],
+                    Data.teleponNasabah[index], Data.alamatNasabah[index],
+                    Utilitas.formatRupiah(Data.saldoNasabah[index]),
+                    Utilitas.formatBerat(totalBerat), Kategori.tentukanKategori(totalBerat)});
     }
 }

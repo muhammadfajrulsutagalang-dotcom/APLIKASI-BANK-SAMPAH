@@ -42,7 +42,7 @@ public class FileData {
             }
             file.close();
         } catch (IOException e) {
-            System.out.println("Peringatan: data gagal disimpan! " + e.getMessage());
+            Tampilan.gagal("Peringatan: data gagal disimpan! " + e.getMessage());
         }
     }
 
@@ -114,7 +114,7 @@ public class FileData {
             muatData();
             return true;
         } catch (IOException | RuntimeException e) {
-            System.out.println("File data rusak atau tidak lengkap: " + e.getMessage());
+            Tampilan.gagal("File data rusak atau tidak lengkap: " + e.getMessage());
             System.out.println("Perbaiki file .txt, atau hapus keempatnya untuk kembali ke data contoh.");
             return false;
         }

@@ -9,18 +9,19 @@ public class Transaksi {
         int pilihan;
 
         do {
-            System.out.println("\n======= JENIS DAN HARGA SAMPAH =======");
+            Tampilan.bersihkanLayar();
+            Tampilan.judul("JENIS DAN HARGA SAMPAH");
             tampilHargaSampah();
-
-            System.out.println("\n1. Perbarui Harga Sampah");
-            System.out.println("0. Kembali");
+            Tampilan.menu("PILIHAN", new String[] {"[1] Perbarui Harga Sampah", "[0] Kembali"});
 
             pilihan = Utilitas.bacaInt("Pilih menu: ");
 
             if (pilihan == 1) {
                 perbaruiHarga();
+                Tampilan.jeda();
             } else if (pilihan != 0) {
-                System.out.println("Pilihan tidak tersedia!");
+                Tampilan.gagal("Pilihan tidak tersedia!");
+                Tampilan.jeda();
             }
 
         } while (pilihan != 0);
@@ -29,16 +30,19 @@ public class Transaksi {
     // MENAMPILKAN HARGA SAMPAH
     static void tampilHargaSampah() {
 
+        int[] lebar = {3, 20, 14};
+        Tampilan.kepalaTabel(new String[] {"No", "Jenis Sampah", "Harga/kg"}, lebar);
+
         for (int i = 0; i < Data.jumlahJenisSampah; i++) {
-            System.out.println((i + 1) + ". " + Data.jenisSampah[i]
-                    + " - " + Utilitas.formatRupiah(Data.hargaSampah[i]) + "/kg");
+            Tampilan.barisTabel(new String[] {String.valueOf(i + 1), Data.jenisSampah[i],
+                Utilitas.formatRupiah(Data.hargaSampah[i])}, lebar);
         }
+
+        Tampilan.tutupTabel(lebar);
     }
 
     // MEMPERBARUI HARGA
     static void perbaruiHarga() {
-
-        tampilHargaSampah();
 
         int pilihan = Utilitas.bacaIntRentang("Pilih jenis sampah: ", 1, Data.jumlahJenisSampah);
         int hargaBaru = Utilitas.bacaIntRentang("Masukkan harga baru per kg (tanpa titik): Rp",
@@ -47,25 +51,25 @@ public class Transaksi {
         Data.hargaSampah[pilihan - 1] = hargaBaru;
         FileData.simpanData();
 
-        System.out.println("Harga sampah berhasil diperbarui!");
+        Tampilan.sukses("Harga sampah berhasil diperbarui!");
     }
 
     // TRANSAKSI SETORAN SAMPAH
     static void transaksiSetoran() {
 
         if (Data.jumlahTransaksi >= Data.idNasabahTransaksi.length) {
-            System.out.println("Kapasitas transaksi sudah penuh!");
+            Tampilan.gagal("Kapasitas transaksi sudah penuh!");
             return;
         }
 
-        System.out.println("\n========== TRANSAKSI SETORAN ==========");
+        Tampilan.judul("TRANSAKSI SETORAN");
 
         String id = Utilitas.bacaTeks("Masukkan ID Nasabah: ");
 
         int index = Nasabah.cariNasabah(id);
 
         if (index == -1) {
-            System.out.println("Nasabah tidak ditemukan!");
+            Tampilan.gagal("Nasabah tidak ditemukan!");
             return;
         }
 
@@ -84,16 +88,15 @@ public class Transaksi {
         double total = Data.nilaiTransaksi[Data.jumlahTransaksi - 1];
         String kategoriBaru = Kategori.tentukanKategori(Statistik.totalBeratNasabah(index));
 
-        System.out.println("\n========== SETORAN BERHASIL ==========");
-        System.out.println("Nama Nasabah : " + Data.namaNasabah[index]);
-        System.out.println("Jenis Sampah : " + Data.jenisSampah[jenis]);
-        System.out.println("Berat        : " + Utilitas.formatBerat(berat));
-        System.out.println("Harga/kg     : " + Utilitas.formatRupiah(Data.hargaSampah[jenis]));
-        System.out.println("Total Setoran: " + Utilitas.formatRupiah(total));
-        System.out.println("Saldo Baru   : " + Utilitas.formatRupiah(Data.saldoNasabah[index]));
+        Tampilan.judul("SETORAN BERHASIL");
+        Tampilan.kartu(new String[] {"Nama Nasabah", "Jenis Sampah", "Berat", "Harga/kg",
+            "Total Setoran", "Saldo Baru"},
+                new String[] {Data.namaNasabah[index], Data.jenisSampah[jenis],
+                    Utilitas.formatBerat(berat), Utilitas.formatRupiah(Data.hargaSampah[jenis]),
+                    Utilitas.formatRupiah(total), Utilitas.formatRupiah(Data.saldoNasabah[index])});
 
         if (!kategoriBaru.equals(kategoriLama)) {
-            System.out.println("Selamat! Kategori naik: " + kategoriLama + " -> " + kategoriBaru);
+            Tampilan.sukses("Selamat! Kategori naik: " + kategoriLama + " -> " + kategoriBaru);
         }
     }
 
@@ -121,40 +124,30 @@ public class Transaksi {
     // LAPORAN TRANSAKSI
     static void laporanTransaksi() {
 
-        System.out.println("\n========== LAPORAN TRANSAKSI ==========");
+        Tampilan.judul("LAPORAN TRANSAKSI");
 
         if (Data.jumlahTransaksi == 0) {
-            System.out.println("Belum ada transaksi.");
+            Tampilan.info("Belum ada transaksi.");
             return;
         }
 
-        double totalBerat = 0;
-        double totalNilai = 0;
+        int[] lebar = {3, 10, 5, 12, 14, 11, 14};
+        Tampilan.kepalaTabel(new String[] {"No", "Tanggal", "ID", "Nama", "Jenis", "Berat", "Nilai"}, lebar);
 
         for (int i = 0; i < Data.jumlahTransaksi; i++) {
-
             int index = Nasabah.cariNasabah(Data.idNasabahTransaksi[i]);
+            String nama = index != -1 ? Data.namaNasabah[index] : "-";
 
-            System.out.println("----------------------------------");
-            System.out.println("Transaksi ke : " + (i + 1));
-            System.out.println("ID Nasabah   : " + Data.idNasabahTransaksi[i]);
-
-            if (index != -1) {
-                System.out.println("Nama         : " + Data.namaNasabah[index]);
-            }
-
-            System.out.println("Tanggal      : " + Data.tanggalTransaksi[i]);
-            System.out.println("Jenis Sampah : " + Data.jenisTransaksi[i]);
-            System.out.println("Berat        : " + Utilitas.formatBerat(Data.beratTransaksi[i]));
-            System.out.println("Nilai        : " + Utilitas.formatRupiah(Data.nilaiTransaksi[i]));
-
-            totalBerat += Data.beratTransaksi[i];
-            totalNilai += Data.nilaiTransaksi[i];
+            Tampilan.barisTabel(new String[] {String.valueOf(i + 1), Data.tanggalTransaksi[i],
+                Data.idNasabahTransaksi[i], nama, Data.jenisTransaksi[i],
+                Utilitas.formatBerat(Data.beratTransaksi[i]),
+                Utilitas.formatRupiah(Data.nilaiTransaksi[i])}, lebar);
         }
 
-        System.out.println("----------------------------------");
-        System.out.println("Total Transaksi : " + Data.jumlahTransaksi);
-        System.out.println("Total Berat     : " + Utilitas.formatBerat(totalBerat));
-        System.out.println("Total Nilai     : " + Utilitas.formatRupiah(totalNilai));
+        Tampilan.tutupTabel(lebar);
+        Tampilan.kartu(new String[] {"Total Transaksi", "Total Berat", "Total Nilai"},
+                new String[] {String.valueOf(Data.jumlahTransaksi),
+                    Utilitas.formatBerat(Statistik.hitungTotalBerat()),
+                    Utilitas.formatRupiah(Statistik.hitungTotalNilai())});
     }
 }
