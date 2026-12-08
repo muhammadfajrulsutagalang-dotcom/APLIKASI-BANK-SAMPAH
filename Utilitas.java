@@ -23,13 +23,11 @@ public class Utilitas {
         while (true) {
             String teks = bacaBaris(pesan);
 
-            if (teks.isEmpty()) {
-                Tampilan.gagal("Data tidak boleh kosong!");
-            } else if (teks.contains("|")) {
-                Tampilan.gagal("Karakter | tidak boleh digunakan!");
-            } else {
+            if (!teks.isEmpty()) {
                 return teks;
             }
+
+            Tampilan.gagal("Data tidak boleh kosong!");
         }
     }
 

@@ -1,110 +1,125 @@
-import java.util.Scanner;
 import java.io.File;
-import java.io.PrintWriter;
 import java.io.IOException;
+import java.util.zip.ZipFile;
 
-// Menyimpan dan memuat data dari file teks
+// Menyimpan dan memuat data dari file Excel (data.xlsx)
 public class FileData {
 
     // NAMA FILE PENYIMPANAN DATA
-    static final String FILE_NASABAH = "nasabah.txt";
-    static final String FILE_HARGA = "harga.txt";
-    static final String FILE_TRANSAKSI = "transaksi.txt";
-    static final String FILE_PRODUK = "produk.txt";
+    static final String FILE_DATA = "data.xlsx";
 
-    // MENYIMPAN SEMUA DATA KE FILE (kolom dipisahkan tanda |)
+    // MENYIMPAN SEMUA DATA KE FILE EXCEL (satu sheet per jenis data)
     static void simpanData() {
+
+        String[][] nasabah = new String[Data.jumlahNasabah + 1][];
+        nasabah[0] = new String[] {"ID", "Nama", "Telepon", "Alamat", "Saldo"};
+        for (int i = 0; i < Data.jumlahNasabah; i++) {
+            nasabah[i + 1] = new String[] {Data.idNasabah[i], Data.namaNasabah[i],
+                Data.teleponNasabah[i], Data.alamatNasabah[i], String.valueOf(Data.saldoNasabah[i])};
+        }
+
+        String[][] harga = new String[Data.jumlahJenisSampah + 1][];
+        harga[0] = new String[] {"Jenis Sampah", "Harga per kg"};
+        for (int i = 0; i < Data.jumlahJenisSampah; i++) {
+            harga[i + 1] = new String[] {Data.jenisSampah[i], String.valueOf(Data.hargaSampah[i])};
+        }
+
+        String[][] transaksi = new String[Data.jumlahTransaksi + 1][];
+        transaksi[0] = new String[] {"ID Nasabah", "Jenis Sampah", "Berat (kg)", "Nilai", "Tanggal"};
+        for (int i = 0; i < Data.jumlahTransaksi; i++) {
+            transaksi[i + 1] = new String[] {Data.idNasabahTransaksi[i], Data.jenisTransaksi[i],
+                String.valueOf(Data.beratTransaksi[i]), String.valueOf(Data.nilaiTransaksi[i]),
+                Data.tanggalTransaksi[i]};
+        }
+
+        String[][] produk = new String[Data.jumlahProduk + 1][];
+        produk[0] = new String[] {"Nama Produk", "Bahan", "Harga", "Stok"};
+        for (int i = 0; i < Data.jumlahProduk; i++) {
+            produk[i + 1] = new String[] {Data.namaProduk[i], Data.bahanProduk[i],
+                String.valueOf(Data.hargaProduk[i]), String.valueOf(Data.stokProduk[i])};
+        }
+
         try {
-            PrintWriter file = new PrintWriter(FILE_NASABAH, "UTF-8");
-            for (int i = 0; i < Data.jumlahNasabah; i++) {
-                file.println(Data.idNasabah[i] + "|" + Data.namaNasabah[i] + "|" + Data.teleponNasabah[i]
-                        + "|" + Data.alamatNasabah[i] + "|" + Data.saldoNasabah[i]);
-            }
-            file.close();
-
-            file = new PrintWriter(FILE_HARGA, "UTF-8");
-            for (int i = 0; i < Data.jumlahJenisSampah; i++) {
-                file.println(Data.hargaSampah[i]);
-            }
-            file.close();
-
-            file = new PrintWriter(FILE_TRANSAKSI, "UTF-8");
-            for (int i = 0; i < Data.jumlahTransaksi; i++) {
-                file.println(Data.idNasabahTransaksi[i] + "|" + Data.jenisTransaksi[i] + "|"
-                        + Data.beratTransaksi[i] + "|" + Data.nilaiTransaksi[i] + "|" + Data.tanggalTransaksi[i]);
-            }
-            file.close();
-
-            file = new PrintWriter(FILE_PRODUK, "UTF-8");
-            for (int i = 0; i < Data.jumlahProduk; i++) {
-                file.println(Data.namaProduk[i] + "|" + Data.bahanProduk[i] + "|"
-                        + Data.hargaProduk[i] + "|" + Data.stokProduk[i]);
-            }
-            file.close();
+            Xlsx.tulis(FILE_DATA,
+                    new String[] {"Nasabah", "Harga Sampah", "Transaksi", "Produk"},
+                    new String[][][] {nasabah, harga, transaksi, produk},
+                    new boolean[][] {
+                        {false, false, false, false, true},
+                        {false, true},
+                        {false, false, true, true, false},
+                        {false, false, true, true}});
         } catch (IOException e) {
-            Tampilan.gagal("Peringatan: data gagal disimpan! " + e.getMessage());
+            Tampilan.gagal("Data gagal disimpan! Jika " + FILE_DATA
+                    + " sedang dibuka di Excel, tutup dulu. (" + e.getMessage() + ")");
         }
     }
 
-    // MEMUAT SEMUA DATA DARI FILE KE ARRAY
-    static void muatData() throws IOException {
+    // MEMUAT SEMUA DATA DARI FILE EXCEL KE ARRAY
+    static void muatData() throws Exception {
 
-        Scanner file = new Scanner(new File(FILE_NASABAH), "UTF-8");
-        Data.jumlahNasabah = 0;
-        while (file.hasNextLine()) {
-            String[] kolom = file.nextLine().split("\\|");
-            Data.idNasabah[Data.jumlahNasabah] = kolom[0];
-            Data.namaNasabah[Data.jumlahNasabah] = kolom[1];
-            Data.teleponNasabah[Data.jumlahNasabah] = kolom[2];
-            Data.alamatNasabah[Data.jumlahNasabah] = kolom[3];
-            Data.saldoNasabah[Data.jumlahNasabah] = Double.parseDouble(kolom[4]);
-            Data.jumlahNasabah++;
-        }
-        file.close();
+        ZipFile zip = new ZipFile(FILE_DATA);
 
-        file = new Scanner(new File(FILE_HARGA), "UTF-8");
-        for (int i = 0; i < Data.jumlahJenisSampah; i++) {
-            Data.hargaSampah[i] = Double.parseDouble(file.nextLine());
-        }
-        file.close();
+        try {
+            String[] teksBersama = Xlsx.bacaTeksBersama(zip);
 
-        file = new Scanner(new File(FILE_TRANSAKSI), "UTF-8");
-        Data.jumlahTransaksi = 0;
-        while (file.hasNextLine()) {
-            String[] kolom = file.nextLine().split("\\|");
-
-            if (Nasabah.cariNasabah(kolom[0]) == -1) {
-                throw new IOException("Transaksi milik ID tidak dikenal: " + kolom[0]);
+            String[][] nasabah = Xlsx.bacaSheet(zip, 1, 5, teksBersama);
+            Data.jumlahNasabah = 0;
+            for (int i = 1; i < nasabah.length; i++) {
+                if (nasabah[i][0].isEmpty()) {
+                    continue;
+                }
+                Data.idNasabah[Data.jumlahNasabah] = nasabah[i][0];
+                Data.namaNasabah[Data.jumlahNasabah] = nasabah[i][1];
+                Data.teleponNasabah[Data.jumlahNasabah] = nasabah[i][2];
+                Data.alamatNasabah[Data.jumlahNasabah] = nasabah[i][3];
+                Data.saldoNasabah[Data.jumlahNasabah] = Double.parseDouble(nasabah[i][4]);
+                Data.jumlahNasabah++;
             }
 
-            Data.idNasabahTransaksi[Data.jumlahTransaksi] = kolom[0];
-            Data.jenisTransaksi[Data.jumlahTransaksi] = kolom[1];
-            Data.beratTransaksi[Data.jumlahTransaksi] = Double.parseDouble(kolom[2]);
-            Data.nilaiTransaksi[Data.jumlahTransaksi] = Double.parseDouble(kolom[3]);
-            Data.tanggalTransaksi[Data.jumlahTransaksi] = kolom[4];
-            Data.jumlahTransaksi++;
-        }
-        file.close();
+            String[][] harga = Xlsx.bacaSheet(zip, 2, 2, teksBersama);
+            for (int i = 0; i < Data.jumlahJenisSampah; i++) {
+                Data.hargaSampah[i] = Double.parseDouble(harga[i + 1][1]);
+            }
 
-        file = new Scanner(new File(FILE_PRODUK), "UTF-8");
-        Data.jumlahProduk = 0;
-        while (file.hasNextLine()) {
-            String[] kolom = file.nextLine().split("\\|");
-            Data.namaProduk[Data.jumlahProduk] = kolom[0];
-            Data.bahanProduk[Data.jumlahProduk] = kolom[1];
-            Data.hargaProduk[Data.jumlahProduk] = Double.parseDouble(kolom[2]);
-            Data.stokProduk[Data.jumlahProduk] = Integer.parseInt(kolom[3]);
-            Data.jumlahProduk++;
+            String[][] transaksi = Xlsx.bacaSheet(zip, 3, 5, teksBersama);
+            Data.jumlahTransaksi = 0;
+            for (int i = 1; i < transaksi.length; i++) {
+                if (transaksi[i][0].isEmpty()) {
+                    continue;
+                }
+                if (Nasabah.cariNasabah(transaksi[i][0]) == -1) {
+                    throw new IOException("Transaksi milik ID tidak dikenal: " + transaksi[i][0]);
+                }
+                Data.idNasabahTransaksi[Data.jumlahTransaksi] = transaksi[i][0];
+                Data.jenisTransaksi[Data.jumlahTransaksi] = transaksi[i][1];
+                Data.beratTransaksi[Data.jumlahTransaksi] = Double.parseDouble(transaksi[i][2]);
+                Data.nilaiTransaksi[Data.jumlahTransaksi] = Double.parseDouble(transaksi[i][3]);
+                Data.tanggalTransaksi[Data.jumlahTransaksi] = transaksi[i][4];
+                Data.jumlahTransaksi++;
+            }
+
+            String[][] produk = Xlsx.bacaSheet(zip, 4, 4, teksBersama);
+            Data.jumlahProduk = 0;
+            for (int i = 1; i < produk.length; i++) {
+                if (produk[i][0].isEmpty()) {
+                    continue;
+                }
+                Data.namaProduk[Data.jumlahProduk] = produk[i][0];
+                Data.bahanProduk[Data.jumlahProduk] = produk[i][1];
+                Data.hargaProduk[Data.jumlahProduk] = Double.parseDouble(produk[i][2]);
+                Data.stokProduk[Data.jumlahProduk] = (int) Double.parseDouble(produk[i][3]);
+                Data.jumlahProduk++;
+            }
+        } finally {
+            zip.close();
         }
-        file.close();
     }
 
     // MENYIAPKAN DATA SAAT PROGRAM DIMULAI
     static boolean siapkanData() {
 
-        // Pertama kali dijalankan: pakai data contoh lalu buat file
-        if (!new File(FILE_NASABAH).exists() && !new File(FILE_HARGA).exists()
-                && !new File(FILE_TRANSAKSI).exists() && !new File(FILE_PRODUK).exists()) {
+        // Pertama kali dijalankan: pakai data contoh lalu buat file Excel
+        if (!new File(FILE_DATA).exists()) {
             Data.isiDataAwal();
             simpanData();
             return true;
@@ -113,9 +128,9 @@ public class FileData {
         try {
             muatData();
             return true;
-        } catch (IOException | RuntimeException e) {
-            Tampilan.gagal("File data rusak atau tidak lengkap: " + e.getMessage());
-            System.out.println("Perbaiki file .txt, atau hapus keempatnya untuk kembali ke data contoh.");
+        } catch (Exception e) {
+            Tampilan.gagal("File " + FILE_DATA + " rusak atau isinya tidak sesuai: " + e.getMessage());
+            System.out.println("Perbaiki isinya di Excel, atau hapus file itu untuk kembali ke data contoh.");
             return false;
         }
     }
