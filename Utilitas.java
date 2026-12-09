@@ -23,13 +23,11 @@ public class Utilitas {
         while (true) {
             String teks = bacaBaris(pesan);
 
-            if (teks.isEmpty()) {
-                System.out.println("Data tidak boleh kosong!");
-            } else if (teks.contains("|")) {
-                System.out.println("Karakter | tidak boleh digunakan!");
-            } else {
+            if (!teks.isEmpty()) {
                 return teks;
             }
+
+            Tampilan.gagal("Data tidak boleh kosong!");
         }
     }
 
@@ -39,7 +37,7 @@ public class Utilitas {
             try {
                 return Integer.parseInt(bacaBaris(pesan));
             } catch (NumberFormatException e) {
-                System.out.println("Input harus berupa angka bulat (tanpa titik/koma)!");
+                Tampilan.gagal("Input harus berupa angka bulat (tanpa titik/koma)!");
             }
         }
     }
@@ -53,7 +51,7 @@ public class Utilitas {
                 return angka;
             }
 
-            System.out.println("Angka harus antara " + min + " dan " + maks + "!");
+            Tampilan.gagal("Angka harus antara " + min + " dan " + maks + "!");
         }
     }
 
@@ -64,13 +62,13 @@ public class Utilitas {
                 double angka = Double.parseDouble(bacaBaris(pesan).replace(",", "."));
 
                 if (Double.isNaN(angka) || Double.isInfinite(angka)) {
-                    System.out.println("Masukkan angka yang valid!");
+                    Tampilan.gagal("Masukkan angka yang valid!");
                     continue;
                 }
 
                 return angka;
             } catch (NumberFormatException e) {
-                System.out.println("Input harus berupa angka!");
+                Tampilan.gagal("Input harus berupa angka!");
             }
         }
     }
@@ -84,7 +82,7 @@ public class Utilitas {
                 return berat;
             }
 
-            System.out.println("Berat harus lebih dari 0 dan maksimal "
+            Tampilan.gagal("Berat harus lebih dari 0 dan maksimal "
                     + formatBerat(Data.MAKS_BERAT) + "!");
         }
     }

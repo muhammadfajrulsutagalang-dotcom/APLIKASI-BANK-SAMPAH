@@ -28,32 +28,42 @@ public class Kategori {
     // INFORMASI TARGET KATEGORI BERIKUTNYA
     static void tampilTargetKategori(double totalBerat) {
         if (totalBerat >= Data.BATAS_EMAS) {
-            System.out.println("Anda sudah mencapai kategori tertinggi.");
+            Tampilan.info("Anda sudah mencapai kategori tertinggi.");
         } else if (totalBerat >= Data.BATAS_PERAK) {
-            System.out.println("Kurang " + Utilitas.formatBerat(Data.BATAS_EMAS - totalBerat) + " lagi menuju Emas.");
+            Tampilan.info("Kurang " + Utilitas.formatBerat(Data.BATAS_EMAS - totalBerat) + " lagi menuju Emas.");
         } else {
-            System.out.println("Kurang " + Utilitas.formatBerat(Data.BATAS_PERAK - totalBerat) + " lagi menuju Perak.");
+            Tampilan.info("Kurang " + Utilitas.formatBerat(Data.BATAS_PERAK - totalBerat) + " lagi menuju Perak.");
         }
     }
 
     // MENAMPILKAN STATUS NASABAH DAN STOK PRODUK
     static void tampilStatus() {
 
-        System.out.println("\n========== KATEGORI NASABAH ==========");
+        Tampilan.judul("KATEGORI NASABAH");
         System.out.println("Emas >= 20 kg | Perak >= 10 kg | Perunggu > 0 kg");
+
+        int[] lebar = {5, 16, 13, 11};
+        Tampilan.kepalaTabel(new String[] {"ID", "Nama", "Total Berat", "Kategori"}, lebar);
 
         for (int i = 0; i < Data.jumlahNasabah; i++) {
             double total = Statistik.totalBeratNasabah(i);
-            System.out.println(Data.idNasabah[i] + " - " + Data.namaNasabah[i]
-                    + " - " + Utilitas.formatBerat(total) + " - " + tentukanKategori(total));
+            Tampilan.barisTabel(new String[] {Data.idNasabah[i], Data.namaNasabah[i],
+                Utilitas.formatBerat(total), tentukanKategori(total)}, lebar);
         }
 
-        System.out.println("\n========== STATUS STOK PRODUK ==========");
+        Tampilan.tutupTabel(lebar);
+
+        Tampilan.judul("STATUS STOK PRODUK");
         System.out.println("Habis = 0 | Menipis < 10 | Aman >= 10");
 
+        int[] lebarStok = {20, 5, 7};
+        Tampilan.kepalaTabel(new String[] {"Produk", "Stok", "Status"}, lebarStok);
+
         for (int i = 0; i < Data.jumlahProduk; i++) {
-            System.out.println(Data.namaProduk[i] + " - stok " + Data.stokProduk[i]
-                    + " - " + tentukanStatusStok(Data.stokProduk[i]));
+            Tampilan.barisTabel(new String[] {Data.namaProduk[i], String.valueOf(Data.stokProduk[i]),
+                tentukanStatusStok(Data.stokProduk[i])}, lebarStok);
         }
+
+        Tampilan.tutupTabel(lebarStok);
     }
 }

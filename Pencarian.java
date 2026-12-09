@@ -8,10 +8,10 @@ public class Pencarian {
         int index = Nasabah.cariNasabah(id);
 
         if (index != -1) {
-            System.out.println("\nData nasabah ditemukan!");
+            Tampilan.sukses("Data nasabah ditemukan!");
             Nasabah.tampilDetailNasabah(index);
         } else {
-            System.out.println("Nasabah tidak ditemukan!");
+            Tampilan.gagal("Nasabah tidak ditemukan!");
         }
     }
 
@@ -29,9 +29,9 @@ public class Pencarian {
         }
 
         if (jumlahDitemukan == 0) {
-            System.out.println("Nasabah dengan nama tersebut tidak ditemukan!");
+            Tampilan.gagal("Nasabah dengan nama tersebut tidak ditemukan!");
         } else {
-            System.out.println("Ditemukan " + jumlahDitemukan + " nasabah.");
+            Tampilan.sukses("Ditemukan " + jumlahDitemukan + " nasabah.");
         }
     }
 
@@ -42,19 +42,23 @@ public class Pencarian {
                 0, Integer.MAX_VALUE);
 
         int jumlahDitemukan = 0;
+        int[] lebar = {5, 16, 16};
+        Tampilan.kepalaTabel(new String[] {"ID", "Nama", "Saldo"}, lebar);
 
         for (int i = 0; i < Data.jumlahNasabah; i++) {
             if (Data.saldoNasabah[i] >= batas) {
-                System.out.println(Data.idNasabah[i] + " - " + Data.namaNasabah[i]
-                        + " - " + Utilitas.formatRupiah(Data.saldoNasabah[i]));
+                Tampilan.barisTabel(new String[] {Data.idNasabah[i], Data.namaNasabah[i],
+                    Utilitas.formatRupiah(Data.saldoNasabah[i])}, lebar);
                 jumlahDitemukan++;
             }
         }
 
+        Tampilan.tutupTabel(lebar);
+
         if (jumlahDitemukan == 0) {
-            System.out.println("Tidak ada nasabah yang memenuhi kriteria.");
+            Tampilan.info("Tidak ada nasabah yang memenuhi kriteria.");
         } else {
-            System.out.println("Ditemukan " + jumlahDitemukan + " nasabah.");
+            Tampilan.sukses("Ditemukan " + jumlahDitemukan + " nasabah.");
         }
     }
 
@@ -63,24 +67,27 @@ public class Pencarian {
 
         Transaksi.tampilHargaSampah();
         int jenis = Utilitas.bacaIntRentang("Pilih jenis sampah: ", 1, Data.jumlahJenisSampah) - 1;
-        int jumlahDitemukan = 0;
+
+        if (Statistik.totalBeratJenis(jenis) == 0) {
+            Tampilan.info("Belum ada transaksi untuk jenis " + Data.jenisSampah[jenis] + ".");
+            return;
+        }
+
+        int[] lebar = {10, 14, 13, 16};
+        Tampilan.kepalaTabel(new String[] {"Tanggal", "Nama", "Berat", "Nilai"}, lebar);
 
         for (int i = 0; i < Data.jumlahTransaksi; i++) {
             if (Data.jenisTransaksi[i].equals(Data.jenisSampah[jenis])) {
                 int index = Nasabah.cariNasabah(Data.idNasabahTransaksi[i]);
-                System.out.println(Data.tanggalTransaksi[i] + " - " + Data.namaNasabah[index]
-                        + " - " + Utilitas.formatBerat(Data.beratTransaksi[i])
-                        + " - " + Utilitas.formatRupiah(Data.nilaiTransaksi[i]));
-                jumlahDitemukan++;
+                Tampilan.barisTabel(new String[] {Data.tanggalTransaksi[i], Data.namaNasabah[index],
+                    Utilitas.formatBerat(Data.beratTransaksi[i]),
+                    Utilitas.formatRupiah(Data.nilaiTransaksi[i])}, lebar);
             }
         }
 
-        if (jumlahDitemukan == 0) {
-            System.out.println("Belum ada transaksi untuk jenis " + Data.jenisSampah[jenis] + ".");
-        } else {
-            System.out.println("Total berat " + Data.jenisSampah[jenis] + " : "
-                    + Utilitas.formatBerat(Statistik.totalBeratJenis(jenis)));
-        }
+        Tampilan.tutupTabel(lebar);
+        Tampilan.sukses("Total berat " + Data.jenisSampah[jenis] + " : "
+                + Utilitas.formatBerat(Statistik.totalBeratJenis(jenis)));
     }
 
     // MENU CARI DAN SARING
@@ -89,37 +96,44 @@ public class Pencarian {
         int pilihan;
 
         do {
-            System.out.println("\n======= CARI DAN SARING DATA =======");
-            System.out.println("1. Cari Nasabah berdasarkan ID");
-            System.out.println("2. Cari Nasabah berdasarkan Nama");
-            System.out.println("3. Saring Nasabah berdasarkan Saldo");
-            System.out.println("4. Saring Transaksi berdasarkan Jenis Sampah");
-            System.out.println("0. Kembali");
+            Tampilan.bersihkanLayar();
+            Tampilan.menu("CARI DAN SARING DATA", new String[] {
+                "[1] Cari Nasabah berdasarkan ID",
+                "[2] Cari Nasabah berdasarkan Nama",
+                "[3] Saring Nasabah berdasarkan Saldo",
+                "[4] Saring Transaksi berdasarkan Jenis",
+                "[0] Kembali"
+            });
 
             pilihan = Utilitas.bacaInt("Pilih menu: ");
 
             switch (pilihan) {
                 case 1:
                     cariDataNasabah();
+                    Tampilan.jeda();
                     break;
 
                 case 2:
                     cariNamaNasabah();
+                    Tampilan.jeda();
                     break;
 
                 case 3:
                     saringSaldo();
+                    Tampilan.jeda();
                     break;
 
                 case 4:
                     saringJenisSampah();
+                    Tampilan.jeda();
                     break;
 
                 case 0:
                     break;
 
                 default:
-                    System.out.println("Pilihan tidak tersedia!");
+                    Tampilan.gagal("Pilihan tidak tersedia!");
+                    Tampilan.jeda();
             }
 
         } while (pilihan != 0);

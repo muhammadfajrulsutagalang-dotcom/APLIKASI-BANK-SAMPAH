@@ -7,32 +7,38 @@ public class Produk {
         int pilihan;
 
         do {
-            System.out.println("\n========== KATALOG PRODUK ==========");
-            System.out.println("1. Lihat Produk");
-            System.out.println("2. Tambah Produk");
-            System.out.println("3. Perbarui Produk");
-            System.out.println("0. Kembali");
+            Tampilan.bersihkanLayar();
+            Tampilan.menu("KATALOG PRODUK", new String[] {
+                "[1] Lihat Produk",
+                "[2] Tambah Produk",
+                "[3] Perbarui Produk",
+                "[0] Kembali"
+            });
 
             pilihan = Utilitas.bacaInt("Pilih menu: ");
 
             switch (pilihan) {
                 case 1:
                     tampilProduk();
+                    Tampilan.jeda();
                     break;
 
                 case 2:
                     tambahProduk();
+                    Tampilan.jeda();
                     break;
 
                 case 3:
                     perbaruiProduk();
+                    Tampilan.jeda();
                     break;
 
                 case 0:
                     break;
 
                 default:
-                    System.out.println("Pilihan tidak tersedia!");
+                    Tampilan.gagal("Pilihan tidak tersedia!");
+                    Tampilan.jeda();
             }
 
         } while (pilihan != 0);
@@ -41,39 +47,41 @@ public class Produk {
     // MENAMPILKAN PRODUK
     static void tampilProduk() {
 
-        System.out.println("\n========== DAFTAR PRODUK ==========");
+        Tampilan.judul("DAFTAR PRODUK");
 
         if (Data.jumlahProduk == 0) {
-            System.out.println("Belum ada produk.");
+            Tampilan.info("Belum ada produk.");
             return;
         }
 
+        int[] lebar = {3, 18, 20, 13, 5, 7};
+        Tampilan.kepalaTabel(new String[] {"No", "Nama", "Bahan", "Harga", "Stok", "Status"}, lebar);
+
         for (int i = 0; i < Data.jumlahProduk; i++) {
-            System.out.println("----------------------------------");
-            System.out.println("Nomor  : " + (i + 1));
-            System.out.println("Nama   : " + Data.namaProduk[i]);
-            System.out.println("Bahan  : " + Data.bahanProduk[i]);
-            System.out.println("Harga  : " + Utilitas.formatRupiah(Data.hargaProduk[i]));
-            System.out.println("Stok   : " + Data.stokProduk[i]
-                    + " (" + Kategori.tentukanStatusStok(Data.stokProduk[i]) + ")");
+            Tampilan.barisTabel(new String[] {String.valueOf(i + 1), Data.namaProduk[i],
+                Data.bahanProduk[i], Utilitas.formatRupiah(Data.hargaProduk[i]),
+                String.valueOf(Data.stokProduk[i]),
+                Kategori.tentukanStatusStok(Data.stokProduk[i])}, lebar);
         }
+
+        Tampilan.tutupTabel(lebar);
     }
 
     // MENAMBAH PRODUK
     static void tambahProduk() {
 
         if (Data.jumlahProduk >= Data.namaProduk.length) {
-            System.out.println("Kapasitas produk sudah penuh!");
+            Tampilan.gagal("Kapasitas produk sudah penuh!");
             return;
         }
 
-        System.out.println("\n========== TAMBAH PRODUK ==========");
+        Tampilan.judul("TAMBAH PRODUK");
 
         isiDataProduk(Data.jumlahProduk);
         Data.jumlahProduk++;
         FileData.simpanData();
 
-        System.out.println("Produk berhasil ditambahkan!");
+        Tampilan.sukses("Produk berhasil ditambahkan!");
     }
 
     // MEMPERBARUI PRODUK
@@ -90,7 +98,7 @@ public class Produk {
         isiDataProduk(pilihan - 1);
         FileData.simpanData();
 
-        System.out.println("Produk berhasil diperbarui!");
+        Tampilan.sukses("Produk berhasil diperbarui!");
     }
 
     // MENGISI DATA PRODUK (DIPAKAI SAAT TAMBAH DAN PERBARUI)

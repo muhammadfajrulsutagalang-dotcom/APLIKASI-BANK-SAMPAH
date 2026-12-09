@@ -7,19 +7,18 @@ public class MenuAdmin {
         int pilihan;
 
         do {
-            System.out.println("\n==================================");
-            System.out.println("            MENU ADMIN");
-            System.out.println("==================================");
-            System.out.println("1. Data Nasabah");
-            System.out.println("2. Jenis dan Harga Sampah");
-            System.out.println("3. Transaksi Setoran");
-            System.out.println("4. Katalog Produk");
-            System.out.println("5. Laporan Transaksi");
-            System.out.println("6. Statistik");
-            System.out.println("7. Status dan Kategori");
-            System.out.println("8. Cari dan Saring Data");
-            System.out.println("0. Keluar");
-            System.out.println("==================================");
+            Tampilan.bersihkanLayar();
+            Tampilan.menu("MENU ADMIN", new String[] {
+                "[1] Data Nasabah",
+                "[2] Jenis dan Harga Sampah",
+                "[3] Transaksi Setoran",
+                "[4] Katalog Produk",
+                "[5] Laporan Transaksi",
+                "[6] Statistik",
+                "[7] Status dan Kategori",
+                "[8] Cari dan Saring Data",
+                "[0] Keluar"
+            });
 
             pilihan = Utilitas.bacaInt("Pilih menu: ");
 
@@ -34,6 +33,7 @@ public class MenuAdmin {
 
                 case 3:
                     Transaksi.transaksiSetoran();
+                    Tampilan.jeda();
                     break;
 
                 case 4:
@@ -42,14 +42,17 @@ public class MenuAdmin {
 
                 case 5:
                     Transaksi.laporanTransaksi();
+                    Tampilan.jeda();
                     break;
 
                 case 6:
                     Statistik.statistik();
+                    Tampilan.jeda();
                     break;
 
                 case 7:
                     Kategori.tampilStatus();
+                    Tampilan.jeda();
                     break;
 
                 case 8:
@@ -57,11 +60,11 @@ public class MenuAdmin {
                     break;
 
                 case 0:
-                    System.out.println("Kembali ke menu utama.");
                     break;
 
                 default:
-                    System.out.println("Pilihan tidak tersedia!");
+                    Tampilan.gagal("Pilihan tidak tersedia!");
+                    Tampilan.jeda();
             }
 
         } while (pilihan != 0);

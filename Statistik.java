@@ -106,15 +106,15 @@ public class Statistik {
         double totalBerat = hitungTotalBerat();
         double totalNilai = hitungTotalNilai();
 
-        System.out.println("\n========== STATISTIK BANK SAMPAH ==========");
-        System.out.println("Jumlah Nasabah     : " + Data.jumlahNasabah);
-        System.out.println("Jumlah Transaksi   : " + Data.jumlahTransaksi);
-        System.out.println("Total Sampah       : " + Utilitas.formatBerat(totalBerat));
-        System.out.println("Total Nilai Setoran: " + Utilitas.formatRupiah(totalNilai));
-        System.out.println("Jumlah Produk      : " + Data.jumlahProduk);
+        Tampilan.judul("STATISTIK BANK SAMPAH");
+        Tampilan.kartu(new String[] {"Jumlah Nasabah", "Jumlah Transaksi", "Total Sampah",
+            "Total Nilai Setoran", "Jumlah Produk"},
+                new String[] {String.valueOf(Data.jumlahNasabah), String.valueOf(Data.jumlahTransaksi),
+                    Utilitas.formatBerat(totalBerat), Utilitas.formatRupiah(totalNilai),
+                    String.valueOf(Data.jumlahProduk)});
 
         if (Data.jumlahTransaksi == 0) {
-            System.out.println("Belum ada transaksi untuk dihitung.");
+            Tampilan.info("Belum ada transaksi untuk dihitung.");
             return;
         }
 
@@ -122,22 +122,23 @@ public class Statistik {
         int min = cariTransaksiTeringan();
         int teraktif = cariNasabahTeraktif();
 
-        System.out.println("Rata-rata Berat    : " + Utilitas.formatBerat(totalBerat / Data.jumlahTransaksi));
-        System.out.println("Rata-rata Nilai    : " + Utilitas.formatRupiah(totalNilai / Data.jumlahTransaksi));
-        System.out.println("Setoran Terberat   : " + Utilitas.formatBerat(Data.beratTransaksi[maks])
-                + " (" + Data.jenisTransaksi[maks] + ")");
-        System.out.println("Setoran Teringan   : " + Utilitas.formatBerat(Data.beratTransaksi[min])
-                + " (" + Data.jenisTransaksi[min] + ")");
-        System.out.println("Nasabah Teraktif   : " + Data.namaNasabah[teraktif]
-                + " (" + Utilitas.formatBerat(totalBeratNasabah(teraktif)) + ")");
+        Tampilan.kartu(new String[] {"Rata-rata Berat", "Rata-rata Nilai", "Setoran Terberat",
+            "Setoran Teringan", "Nasabah Teraktif"},
+                new String[] {Utilitas.formatBerat(totalBerat / Data.jumlahTransaksi),
+                    Utilitas.formatRupiah(totalNilai / Data.jumlahTransaksi),
+                    Utilitas.formatBerat(Data.beratTransaksi[maks]) + " (" + Data.jenisTransaksi[maks] + ")",
+                    Utilitas.formatBerat(Data.beratTransaksi[min]) + " (" + Data.jenisTransaksi[min] + ")",
+                    Data.namaNasabah[teraktif] + " (" + Utilitas.formatBerat(totalBeratNasabah(teraktif)) + ")"});
 
         System.out.println("\nPersentase Berat per Jenis Sampah:");
 
         for (int i = 0; i < Data.jumlahJenisSampah; i++) {
             double berat = totalBeratJenis(i);
-            System.out.println("- " + Data.jenisSampah[i] + " : " + Utilitas.formatBerat(berat) + " ("
-                    + String.format(Locale.forLanguageTag("id-ID"), "%.1f",
-                            hitungPersentase(berat, totalBerat)) + "%)");
+            double persen = hitungPersentase(berat, totalBerat);
+
+            System.out.println(Tampilan.rata(Data.jenisSampah[i], 16, false) + Tampilan.grafik(persen)
+                    + " " + String.format(Locale.forLanguageTag("id-ID"), "%5.1f%%", persen)
+                    + "  " + Utilitas.formatBerat(berat));
         }
     }
 }
